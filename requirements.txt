@@ -1,0 +1,13 @@
+Flask
+torch
+torchvision
+timm
+segmentation-models-pytorch
+opencv-python-headless
+albumentations
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+tqdm

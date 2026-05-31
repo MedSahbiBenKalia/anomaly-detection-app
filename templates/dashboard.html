@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Dashboard results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div style="margin-top: 20px;">
+                <a href="/" class="btn" style="text-decoration: none;">Scan Another Image</a>
+            </div>
+
+            <br>
+
+            <h1>Analysis Complete</h1>
+            <p>Review the identified anomalies.</p>
+
+        </header>
+
+        <div class="dashboard-top">
+            <h2 class="dashboard-title">Final Annotated Output</h2>
+            <img src="{{ url_for('static', filename='outputs/' ~ image_id ~ '/final_output.jpg') }}"
+                alt="Diagnostic Overview">
+
+            <div
+                style="margin-top: 15px; text-align: center; background: var(--card-bg); padding: 10px; border-radius: 5px; border: 1px solid var(--border-color);">
+                <strong>Anomaly Color Legend:</strong>
+                <span style="color: #FFA500; margin: 0 10px; font-weight: bold;">■ Impacted (Orange)</span>
+                <span style="color: #00FF00; margin: 0 10px; font-weight: bold;">■ Caries (Green)</span>
+                <span style="color: #3366FF; margin: 0 10px; font-weight: bold;">■ Periapical Lesion (Blue)</span>
+                <span style="color: #FF0000; margin: 0 10px; font-weight: bold;">■ Deep Caries (Red)</span>
+            </div>
+
+            <div style="margin-top: 15px;text-align:center;">
+                <a href="{{ url_for('compare', image_id=image_id) }}" class="btn"
+                    style="text-decoration: none; margin-bottom:15px; display:inline-block;">Compare with Ground
+                    Truth</a><br>
+                <a href="{{ url_for('static', filename='outputs/' ~ image_id ~ '/segmentation_mask.jpg') }}"
+                    target="_blank" class="btn"
+                    style="text-decoration: none; margin-bottom:15px; display:inline-block;">View Full Segmentation
+                    Mask</a><br>
+                <a href="{{ url_for('static', filename='outputs/' ~ image_id ~ '/original.jpg') }}" target="_blank"
+                    class="btn" style="text-decoration: none; margin-bottom:15px; display:inline-block;">View Original
+                    X-Ray</a>
+            </div>
+        </div>
+
+        <h2 class="dashboard-title">Per-Tooth Breakdown</h2>
+
+        <div class="teeth-container">
+            <div class="tooth-row" style="background: none; border: none; padding-bottom: 0;">
+                <div class="col-header">Tooth ID</div>
+                <div class="col-header">FDI Notation</div>
+                <div class="col-header">Original Crop</div>
+                <div class="col-header">Extracted Mask</div>
+                <div class="col-header">Context-Aware Visual Mask</div>
+                <div class="col-header">RGB Preprocessed</div>
+                <div class="col-header">Classification Model Result</div>
+            </div>
+
+            {% for tooth in results %}
+            <div class="tooth-row">
+                <div class="tooth-id">Tooth {{ tooth.tooth_id }}</div>
+                <div class="tooth-id" style="color: #bbb;">{{ tooth.fdi_number }}</div>
+
+                <div>
+                    <img src="{{ url_for('static', filename='outputs/' ~ image_id ~ '/crops/tooth_' ~ tooth.tooth_id ~ '_gray.jpg') }}"
+                        alt="Original Crop">
+                </div>
+
+                <div>
+                    <img src="{{ url_for('static', filename='outputs/' ~ image_id ~ '/crops/tooth_' ~ tooth.tooth_id ~ '_mask.jpg') }}"
+                        alt="Mask">
+                </div>
+
+                <div>
+                    <img src="{{ url_for('static', filename='outputs/' ~ image_id ~ '/crops/tooth_' ~ tooth.tooth_id ~ '_ch3.jpg') }}"
+                        alt="CH3 Channel">
+                </div>
+
+                <div>
+                    <img src="{{ url_for('static', filename='outputs/' ~ image_id ~ '/rgb_preps/tooth_' ~ tooth.tooth_id ~ '_rgb.jpg') }}"
+                        alt="RGB Prep">
+                </div>
+
+                <div class="tooth-result">
+                    <div
+                        class="disease-tag {% if tooth.disease != 'Normal' %}disease-anomaly{% else %}disease-normal{% endif %}">
+                        {{ tooth.disease }}
+                    </div>
+                    <div style="font-size: 0.9rem; color: #aaa;">
+                        Confidence: <strong>{{ "%.1f"|format(tooth.confidence * 100) }}%</strong>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+
+</html>

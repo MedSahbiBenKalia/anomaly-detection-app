@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dental Anomaly Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Dental Anomaly Detection</h1>
+            <p>Upload a panoramic dental X-ray to automatically detect anomalies.</p>
+            <div style="margin-top: 15px;">
+                <a href="{{ url_for('history') }}" class="btn" style="text-decoration: none;">View Past Analyses</a>
+            </div>
+        </header>
+
+        <div class="upload-area" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            <h2>Drag & Drop your X-ray here</h2>
+            <p>or click to browse files</p>
+            <input type="file" id="fileInput" accept="image/jpeg, image/png, image/jpg">
+        </div>
+
+        <div id="status-container" style="display: none;">
+            <div class="spinner"></div>
+            <h3 id="status-text">Uploading image...</h3>
+            <p class="status-detail">This process uses AI models and may take a few moments.</p>
+        </div>
+    </div>
+
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const statusContainer = document.getElementById('status-container');
+        const statusText = document.getElementById('status-text');
+
+        // Drag and drop styles
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, () => {
+                dropzone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, () => {
+                dropzone.classList.remove('dragover');
+            }, false);
+        });
+
+        // Handle file drop or selection
+        dropzone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) handleFile(files[0]);
+        });
+
+        fileInput.addEventListener('change', function () {
+            if (this.files.length > 0) handleFile(this.files[0]);
+        });
+
+        function handleFile(file) {
+            dropzone.style.display = 'none';
+            statusContainer.style.display = 'block';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    const imageId = data.image_id;
+                    statusText.innerText = 'Processing image...';
+                    pollStatus(imageId);
+                })
+                .catch(error => {
+                    statusContainer.innerHTML = `<h3 style="color:var(--error-color)">Error: ${error.message}</h3><button class="btn" onclick="location.reload()">Try Again</button>`;
+                });
+        }
+
+        function pollStatus(imageId) {
+            const interval = setInterval(() => {
+                fetch(`/status/${imageId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'done') {
+                            clearInterval(interval);
+                            statusText.innerText = 'Complete! Redirecting...';
+                            window.location.href = `/dashboard/${imageId}`;
+                        } else if (data.status.startsWith('error')) {
+                            clearInterval(interval);
+                            statusContainer.innerHTML = `<h3 style="color:var(--error-color)">Pipeline Error</h3><p>${data.status}</p><button class="btn" onclick="location.reload()">Try Again</button>`;
+                        }
+                    })
+                    .catch(err => {
+                        console.error("Polling error:", err);
+                    });
+            }, 2000);
+        }
+    </script>
+</body>
+
+</html>

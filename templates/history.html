@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .history-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .history-item {
+            background-color: var(--card-bg);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .history-link:hover {
+            text-decoration: underline;
+        }
+
+        .rename-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .rename-input {
+            background-color: #333;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Past Analyses</h1>
+            <br>
+            <a href="{{ url_for('index') }}" class="btn" style="text-decoration: none;">&larr; Back to Upload</a>
+        </header>
+
+        <ul class="history-list">
+            {% for itm in analyses %}
+            <li class="history-item">
+                <div>
+                    <a href="{{ url_for('dashboard', image_id=itm.id) }}" class="history-link">{{ itm.name }}</a>
+                    <div style="font-size: 0.8rem; color: #888; margin-top: 5px;">Original: {{ itm.original_filename }}
+                    </div>
+                </div>
+                <form class="rename-form" action="{{ url_for('rename', image_id=itm.id) }}" method="POST">
+                    <input type="text" name="new_name" class="rename-input" placeholder="New name..." required>
+                    <button type="submit" class="btn" style="padding: 5px 15px; font-size: 0.9rem;">Rename</button>
+                </form>
+            </li>
+            {% else %}
+            <li>No past analyses found.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+
+</html>

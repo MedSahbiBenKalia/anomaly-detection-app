@@ -1,0 +1,30 @@
+# Environments
+venv/
+env/
+.env
+
+# Python caching 
+__pycache__/
+
+
+# Application generated outputs
+static/outputs/
+
+# models 
+models/*.pth
+models/*.pt
+# *.onnx
+
+# Jupyter Notebooks
+test-result.ipynb
+
+#test x-rays
+
+test-x_rays/
+
+
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp

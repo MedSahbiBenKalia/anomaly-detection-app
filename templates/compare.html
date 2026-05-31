@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Compare</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .compare-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .compare-side {
+            flex: 1 1 45%;
+            min-width: 300px;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .compare-side h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .compare-side img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Ground Truth Comparison</h1>
+            <p>Compare the model's predictions with the verified annotations.</p>
+            <div style="margin-top: 20px;">
+                <a href="{{ url_for('dashboard', image_id=image_id) }}" class="btn" style="text-decoration: none;">Back
+                    to Dashboard</a>
+            </div>
+        </header>
+
+        {% if not has_gt %}
+        <div style="text-align: center; padding: 40px; background-color: var(--card-bg); border-radius: 10px;">
+            <h3 style="color: var(--error-color);">Ground Truth Not Found</h3>
+            <p>No matching annotations were found in the JSON file for this image.</p>
+        </div>
+        {% else %}
+        <div
+            style="text-align: center; margin-bottom: 20px; background: var(--card-bg); padding: 10px; border-radius: 5px; border: 1px solid var(--border-color);">
+            <strong>Anomaly Color Legend:</strong>
+            <span style="color: #FFA500; margin: 0 10px; font-weight: bold;">■ Impacted (Orange)</span>
+            <span style="color: #00FF00; margin: 0 10px; font-weight: bold;">■ Caries (Green)</span>
+            <span style="color: #3366FF; margin: 0 10px; font-weight: bold;">■ Periapical Lesion (Blue)</span>
+            <span style="color: #FF0000; margin: 0 10px; font-weight: bold;">■ Deep Caries (Red)</span>
+        </div>
+
+        <div class="compare-container">
+            <div class="compare-side">
+                <h2>Predictions</h2>
+                <img src="{{ url_for('static', filename='outputs/' ~ image_id ~ '/final_output.jpg') }}"
+                    alt="Model Predictions">
+            </div>
+            <div class="compare-side">
+                <h2>Ground Truth</h2>
+                <img src="{{ url_for('static', filename='outputs/' ~ image_id ~ '/ground_truth.jpg') }}"
+                    alt="Ground Truth Annotations">
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>
