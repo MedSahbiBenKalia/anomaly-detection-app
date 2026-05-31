@@ -22,6 +22,9 @@ test-result.ipynb
 
 test-x_rays/
 
+#folder for model and test images
+model+test_images/
+model+test_images.rar
 
 
 # IDEs and Editors
